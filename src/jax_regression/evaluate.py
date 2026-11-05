@@ -229,6 +229,40 @@ def split_conformal_interval_summary(
     }
 
 
+def conformal_interval_score(
+    calibration_targets,
+    calibration_predictions,
+    test_targets,
+    test_predictions,
+    coverage: float = 0.90,
+) -> dict[str, float]:
+    """Score conformal intervals by combining width and miss penalties."""
+
+    summary = split_conformal_interval_summary(
+        calibration_targets,
+        calibration_predictions,
+        test_targets,
+        test_predictions,
+        coverage=coverage,
+    )
+    actual, estimated = _matching_arrays(test_targets, test_predictions)
+    radius = float(summary["interval_radius"])
+    lower = estimated - radius
+    upper = estimated + radius
+    alpha = 1.0 - coverage
+    scores = upper - lower
+    scores += (2.0 / alpha) * (lower - actual) * (actual < lower)
+    scores += (2.0 / alpha) * (actual - upper) * (actual > upper)
+    return {
+        "target_coverage": float(coverage),
+        "observed_coverage": float(summary["observed_coverage"]),
+        "mean_interval_width": float(summary["mean_interval_width"]),
+        "mean_interval_score": float(np.mean(scores)),
+        "median_interval_score": float(np.median(scores)),
+        "miss_rate": float(np.mean((actual < lower) | (actual > upper))),
+    }
+
+
 def interval_calibration_curve(
     calibration_targets,
     calibration_predictions,

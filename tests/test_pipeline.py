@@ -37,6 +37,7 @@ from jax_regression.diagnostics import (
 from jax_regression.evaluate import (
     binned_residual_summary,
     conditional_conformal_coverage,
+    conformal_interval_score,
     empirical_interval_summary,
     interval_calibration_curve,
     model_comparison_summary,
@@ -551,6 +552,19 @@ def test_split_conformal_interval_uses_validation_residuals() -> None:
     assert summary["observed_coverage"] == pytest.approx(2 / 3)
     assert summary["calibration_examples"] == 4
     assert summary["test_examples"] == 3
+
+
+def test_conformal_interval_score_penalizes_misses() -> None:
+    report = conformal_interval_score(
+        calibration_targets=np.array([0.0, 1.0, 2.0, 3.0]),
+        calibration_predictions=np.array([0.0, 1.0, 2.0, 3.5]),
+        test_targets=np.array([0.0, 3.0]),
+        test_predictions=np.array([0.0, 0.0]),
+        coverage=0.75,
+    )
+
+    assert report["miss_rate"] == pytest.approx(0.5)
+    assert report["mean_interval_score"] > report["mean_interval_width"]
 
 
 def test_interval_calibration_curve_reports_each_requested_level() -> None:
