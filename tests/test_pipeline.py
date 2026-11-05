@@ -374,6 +374,8 @@ def test_empirical_ntk_reports_linear_model_rank() -> None:
     assert report["samples"] == 4
     assert report["parameters"] == 2
     assert report["numerical_rank"] == 2
+    assert 1.0 <= report["stable_rank"] <= report["numerical_rank"]
+    assert 0.0 < report["top_five_spectral_mass"] <= 1.0
     assert report["top_eigenvalues"][0] > report["top_eigenvalues"][1] > 0.0
 
 

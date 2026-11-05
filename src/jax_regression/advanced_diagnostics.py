@@ -251,13 +251,21 @@ def empirical_ntk_spectrum(
     probabilities = positive / positive.sum() if len(positive) else np.array([1.0])
     effective_rank = float(np.exp(-np.sum(probabilities * np.log(probabilities))))
     condition_number = float(positive[0] / positive[-1]) if len(positive) else 0.0
+    squared_sum = float(np.sum(positive**2))
+    stable_rank = (
+        float(np.sum(positive) ** 2 / squared_sum) if squared_sum > 0.0 else 0.0
+    )
+    total_mass = float(eigenvalues.sum())
+    top_mass = float(eigenvalues[: min(5, len(eigenvalues))].sum())
     return {
         "samples": int(len(selected)),
         "parameters": int(jacobian.shape[1]),
         "numerical_rank": int(len(positive)),
         "effective_rank": effective_rank,
+        "stable_rank": stable_rank,
         "condition_number": condition_number,
         "trace": float(eigenvalues.sum()),
+        "top_five_spectral_mass": top_mass / total_mass if total_mass > 0.0 else 0.0,
         "top_eigenvalues": [float(value) for value in eigenvalues[:5]],
     }
 
