@@ -92,6 +92,8 @@ def load_parameters(path: Path) -> tuple[dict[str, jax.Array], ...]:
             bias = np.asarray(arrays[bias_key])
             if weights.ndim != 2 or bias.ndim != 1:
                 raise ValueError("checkpoint layers must contain matrix weights and vector bias")
+            if 0 in weights.shape or bias.size == 0:
+                raise ValueError("checkpoint layers must have positive input and output widths")
             if weights.shape[1] != bias.shape[0]:
                 raise ValueError(f"checkpoint layer {index} has incompatible weights and bias")
             if previous_output is not None and weights.shape[0] != previous_output:

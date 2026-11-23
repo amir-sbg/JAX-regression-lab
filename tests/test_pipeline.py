@@ -194,6 +194,17 @@ def test_load_parameters_rejects_incompatible_layers(tmp_path) -> None:
         load_parameters(checkpoint)
 
 
+def test_load_parameters_rejects_zero_width_checkpoint(tmp_path) -> None:
+    checkpoint = tmp_path / "empty_input.npz"
+    np.savez(
+        checkpoint,
+        layer_0_weights=np.empty((0, 1), dtype=np.float32),
+        layer_0_bias=np.zeros(1, dtype=np.float32),
+    )
+    with pytest.raises(ValueError, match="positive input and output widths"):
+        load_parameters(checkpoint)
+
+
 def test_training_improves_a_small_regression_problem() -> None:
     features = np.linspace(-1, 1, 24, dtype=np.float32).reshape(-1, 1)
     targets = (0.75 * features[:, 0] - 0.25).astype(np.float32)
