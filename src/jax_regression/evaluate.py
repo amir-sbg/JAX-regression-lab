@@ -29,7 +29,7 @@ def regression_metrics(targets, predictions) -> dict[str, float]:
     mse = float(np.mean(residuals**2))
     total_variation = np.sum((actual - actual.mean()) ** 2)
     if total_variation == 0:
-        r2 = 1.0 if np.allclose(residuals, 0.0) else 0.0
+        r2 = 1.0 if np.all(residuals == 0.0) else 0.0
     else:
         r2 = 1.0 - float(np.sum(residuals**2) / total_variation)
     return {

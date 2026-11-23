@@ -292,6 +292,12 @@ def test_metrics_include_standard_regression_values() -> None:
     assert metrics["max_absolute_error"] == 1.0
 
 
+def test_constant_target_r2_requires_exact_predictions() -> None:
+    targets = np.array([1.0, 1.0, 1.0])
+    assert regression_metrics(targets, targets)["r2"] == 1.0
+    assert regression_metrics(targets, targets + 1e-9)["r2"] == 0.0
+
+
 def test_residual_distribution_exposes_directional_bias() -> None:
     targets = np.array([0.0, 1.0, 2.0, 3.0])
     predictions = np.array([0.0, 0.5, 1.0, 2.0])
