@@ -102,6 +102,19 @@ def test_ridge_baseline_validates_input_shapes() -> None:
         predict_ridge(np.ones(2), np.ones((3, 2)))
 
 
+def test_ridge_rejects_nonfinite_training_and_prediction_inputs() -> None:
+    features = np.array([[0.0], [1.0]], dtype=np.float32)
+    targets = np.array([0.0, 1.0], dtype=np.float32)
+    with pytest.raises(ValueError, match="finite"):
+        fit_ridge(features, targets, alpha=np.nan)
+    with pytest.raises(ValueError, match="finite"):
+        fit_ridge(np.array([[np.inf], [1.0]]), targets)
+    with pytest.raises(ValueError, match="finite"):
+        fit_ridge(features, np.array([0.0, np.nan]))
+    with pytest.raises(ValueError, match="finite"):
+        predict_ridge(np.array([1.0, np.inf]), features)
+
+
 def test_ridge_alpha_selection_reports_validation_path() -> None:
     train_x = np.arange(8, dtype=np.float32).reshape(-1, 1)
     train_y = 3.0 * train_x[:, 0] - 2.0
