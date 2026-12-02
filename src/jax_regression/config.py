@@ -32,31 +32,31 @@ class ExperimentConfig:
     def __post_init__(self) -> None:
         if not self.hidden_dims or any(width < 1 for width in self.hidden_dims):
             raise ValueError("hidden_dims must contain positive widths")
-        if not 0 < self.validation_size < 1 or not 0 < self.test_size < 1:
+        if not isfinite(self.validation_size) or not isfinite(self.test_size) or not 0 < self.validation_size < 1 or not 0 < self.test_size < 1:
             raise ValueError("validation_size and test_size must be between 0 and 1")
         if self.validation_size + self.test_size >= 1:
             raise ValueError("validation_size and test_size must sum to less than 1")
         if self.epochs < 1 or self.batch_size < 1:
             raise ValueError("epochs and batch_size must be at least 1")
-        if self.learning_rate <= 0:
+        if not isfinite(self.learning_rate) or self.learning_rate <= 0:
             raise ValueError("learning_rate must be greater than 0")
-        if not 0 <= self.momentum < 1:
+        if not isfinite(self.momentum) or not 0 <= self.momentum < 1:
             raise ValueError("momentum must be between 0 and 1")
-        if self.l2_penalty < 0 or self.ridge_alpha < 0:
+        if not isfinite(self.l2_penalty) or not isfinite(self.ridge_alpha) or self.l2_penalty < 0 or self.ridge_alpha < 0:
             raise ValueError("regularization values must not be negative")
         if any(not isfinite(alpha) or alpha < 0 for alpha in self.ridge_alpha_grid):
             raise ValueError("ridge_alpha_grid values must be finite and non-negative")
         if self.patience < 1:
             raise ValueError("patience must be at least 1")
-        if self.gradient_clip is not None and self.gradient_clip <= 0:
+        if self.gradient_clip is not None and (not isfinite(self.gradient_clip) or self.gradient_clip <= 0):
             raise ValueError("gradient_clip must be positive when provided")
         if self.warmup_epochs < 0 or self.warmup_epochs >= self.epochs:
             raise ValueError("warmup_epochs must be non-negative and smaller than epochs")
-        if not 0.0 < self.final_learning_rate_ratio <= 1.0:
+        if not isfinite(self.final_learning_rate_ratio) or not 0.0 < self.final_learning_rate_ratio <= 1.0:
             raise ValueError("final_learning_rate_ratio must be in (0, 1]")
         if self.loss not in {"mse", "huber", "pseudo_huber"}:
             raise ValueError("loss must be 'mse', 'huber', or 'pseudo_huber'")
-        if self.huber_delta <= 0:
+        if not isfinite(self.huber_delta) or self.huber_delta <= 0:
             raise ValueError("huber_delta must be greater than 0")
         if self.permutation_repeats < 1:
             raise ValueError("permutation_repeats must be at least 1")

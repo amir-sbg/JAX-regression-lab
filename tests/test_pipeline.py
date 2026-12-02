@@ -64,6 +64,19 @@ from jax_regression.train import (
 )
 
 
+@pytest.mark.parametrize("field,value", [
+    ("validation_size", float("nan")),
+    ("learning_rate", float("inf")),
+    ("momentum", float("nan")),
+    ("l2_penalty", float("nan")),
+    ("gradient_clip", float("inf")),
+    ("final_learning_rate_ratio", float("nan")),
+])
+def test_experiment_config_rejects_nonfinite_training_values(field: str, value: float) -> None:
+    with pytest.raises(ValueError):
+        ExperimentConfig(**{field: value})
+
+
 def test_data_split_and_scaling_are_deterministic() -> None:
     first = load_regression_data(seed=7)
     second = load_regression_data(seed=7)
