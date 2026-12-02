@@ -153,6 +153,17 @@ def test_ridge_alpha_selection_reports_validation_path() -> None:
     np.testing.assert_allclose(predict_ridge(parameters, validation_x), validation_y, atol=1e-4)
 
 
+def test_conditional_coverage_reports_constant_prediction_bin() -> None:
+    report = conditional_conformal_coverage(
+        np.array([1.0, 2.0, 3.0]), np.array([2.0, 2.0, 2.0]),
+        np.array([2.0, 4.0]), np.array([2.0, 2.0]), coverage=0.8,
+    )
+
+    assert len(report["bins"]) == 1
+    assert report["bins"][0]["examples"] == 2
+    assert report["worst_bin_coverage"] == report["bins"][0]["observed_coverage"]
+
+
 def test_paired_bootstrap_detects_better_candidate() -> None:
     targets = np.linspace(-2.0, 2.0, 40)
     baseline = targets + np.linspace(-1.0, 1.0, 40)

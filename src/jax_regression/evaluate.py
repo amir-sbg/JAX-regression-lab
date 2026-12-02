@@ -312,6 +312,8 @@ def conditional_conformal_coverage(
     )
     radius = _higher_quantile(calibration_errors, quantile_level)
     edges = np.unique(np.quantile(test_estimated, np.linspace(0.0, 1.0, bins + 1)))
+    if len(edges) == 1:
+        edges = np.array([edges[0], edges[0]])
     rows = []
     for index in range(len(edges) - 1):
         left, right = edges[index], edges[index + 1]
