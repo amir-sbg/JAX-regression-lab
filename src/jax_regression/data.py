@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -31,7 +32,7 @@ def load_regression_data(
     validation_size: float = 0.20,
     test_size: float = 0.20,
 ) -> RegressionData:
-    if not 0 < validation_size < 1 or not 0 < test_size < 1:
+    if not isfinite(validation_size) or not isfinite(test_size) or not 0 < validation_size < 1 or not 0 < test_size < 1:
         raise ValueError("validation_size and test_size must be between 0 and 1")
     if validation_size + test_size >= 1:
         raise ValueError("validation_size and test_size must sum to less than 1")

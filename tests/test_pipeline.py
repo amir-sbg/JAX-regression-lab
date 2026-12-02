@@ -96,6 +96,12 @@ def test_data_loader_accepts_custom_split_sizes() -> None:
     assert len(data.x_validation) < len(data.x_test)
 
 
+@pytest.mark.parametrize("validation_size,test_size", [(float("nan"), 0.2), (0.2, float("inf"))])
+def test_data_loader_rejects_nonfinite_split_fractions(validation_size: float, test_size: float) -> None:
+    with pytest.raises(ValueError, match="validation_size"):
+        load_regression_data(validation_size=validation_size, test_size=test_size)
+
+
 def test_ridge_baseline_matches_linear_relationship() -> None:
     features = np.array([[0.0], [1.0], [2.0], [3.0]], dtype=np.float32)
     targets = 2 * features[:, 0] + 1
