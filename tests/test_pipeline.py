@@ -224,6 +224,24 @@ def test_load_parameters_rejects_zero_width_checkpoint(tmp_path) -> None:
         load_parameters(checkpoint)
 
 
+@pytest.mark.parametrize("field,value", [
+    ("learning_rate", float("nan")),
+    ("momentum", float("inf")),
+    ("l2_penalty", float("nan")),
+    ("gradient_clip", float("inf")),
+    ("huber_delta", float("nan")),
+])
+def test_direct_training_rejects_nonfinite_optimizer_settings(field: str, value: float) -> None:
+    features = np.ones((2, 1), dtype=np.float32)
+    parameters = init_mlp(1, (4,), jax.random.PRNGKey(3))
+    with pytest.raises(ValueError):
+        train_model(
+            parameters, features, np.ones(2, dtype=np.float32),
+            features, np.ones(2, dtype=np.float32),
+            TrainingConfig(epochs=1, **{field: value}), jax.random.PRNGKey(4),
+        )
+
+
 def test_training_improves_a_small_regression_problem() -> None:
     features = np.linspace(-1, 1, 24, dtype=np.float32).reshape(-1, 1)
     targets = (0.75 * features[:, 0] - 0.25).astype(np.float32)

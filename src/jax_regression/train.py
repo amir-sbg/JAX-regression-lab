@@ -170,21 +170,21 @@ def train_model(
         raise ValueError("feature columns must match the first layer input size")
     if config.epochs < 1 or config.batch_size < 1:
         raise ValueError("epochs and batch_size must be at least 1")
-    if config.learning_rate <= 0:
+    if not np.isfinite(config.learning_rate) or config.learning_rate <= 0:
         raise ValueError("learning_rate must be greater than 0")
-    if not 0 <= config.momentum < 1:
+    if not np.isfinite(config.momentum) or not 0 <= config.momentum < 1:
         raise ValueError("momentum must be between 0 and 1")
-    if config.l2_penalty < 0 or config.patience < 1:
+    if not np.isfinite(config.l2_penalty) or config.l2_penalty < 0 or config.patience < 1:
         raise ValueError("l2_penalty must not be negative and patience must be positive")
-    if config.gradient_clip is not None and config.gradient_clip <= 0:
+    if config.gradient_clip is not None and (not np.isfinite(config.gradient_clip) or config.gradient_clip <= 0):
         raise ValueError("gradient_clip must be positive when provided")
     if config.warmup_epochs < 0 or config.warmup_epochs >= config.epochs:
         raise ValueError("warmup_epochs must be non-negative and smaller than epochs")
-    if not 0.0 < config.final_learning_rate_ratio <= 1.0:
+    if not np.isfinite(config.final_learning_rate_ratio) or not 0.0 < config.final_learning_rate_ratio <= 1.0:
         raise ValueError("final_learning_rate_ratio must be in (0, 1]")
     if config.loss not in {"mse", "huber", "pseudo_huber"}:
         raise ValueError("loss must be 'mse', 'huber', or 'pseudo_huber'")
-    if config.huber_delta <= 0:
+    if not np.isfinite(config.huber_delta) or config.huber_delta <= 0:
         raise ValueError("huber_delta must be greater than 0")
 
     velocity = jax.tree_util.tree_map(jnp.zeros_like, parameters)
