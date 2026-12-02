@@ -63,11 +63,25 @@ def save_parameters(
     parameters: tuple[dict[str, jax.Array], ...],
     path: Path,
 ) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    if not parameters:
+        raise ValueError("checkpoint must contain at least one layer")
     arrays = {}
+    previous_output = None
     for index, layer in enumerate(parameters):
-        arrays[f"layer_{index}_weights"] = np.asarray(layer["weights"])
-        arrays[f"layer_{index}_bias"] = np.asarray(layer["bias"])
+        weights = np.asarray(layer["weights"])
+        bias = np.asarray(layer["bias"])
+        if weights.ndim != 2 or bias.ndim != 1 or 0 in weights.shape:
+            raise ValueError("checkpoint layers must have nonempty matrix weights and vector bias")
+        if weights.shape[1] != bias.size or (previous_output is not None and weights.shape[0] != previous_output):
+            raise ValueError("checkpoint layer dimensions do not line up")
+        if not np.isfinite(weights).all() or not np.isfinite(bias).all():
+            raise ValueError("checkpoint parameters must be finite")
+        arrays[f"layer_{index}_weights"] = weights
+        arrays[f"layer_{index}_bias"] = bias
+        previous_output = weights.shape[1]
+    if previous_output != 1:
+        raise ValueError("checkpoint output layer must have one unit")
+    path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, **arrays)
 
 

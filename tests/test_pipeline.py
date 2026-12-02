@@ -224,6 +224,15 @@ def test_load_parameters_rejects_incompatible_layers(tmp_path) -> None:
         load_parameters(checkpoint)
 
 
+def test_save_parameters_rejects_nonfinite_checkpoint(tmp_path) -> None:
+    path = tmp_path / "invalid.npz"
+    parameters = ({"weights": jnp.array([[jnp.nan]]), "bias": jnp.zeros(1)},)
+
+    with pytest.raises(ValueError, match="finite"):
+        save_parameters(parameters, path)
+    assert not path.exists()
+
+
 def test_load_parameters_rejects_zero_width_checkpoint(tmp_path) -> None:
     checkpoint = tmp_path / "empty_input.npz"
     np.savez(
